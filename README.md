@@ -1,3 +1,14 @@
+---
+title: Fetch
+emoji: 🌱
+colorFrom: green
+colorTo: blue
+sdk: docker
+app_port: 8501
+pinned: false
+short_description: Ask questions about financial docs and SQL schemas
+---
+
 # Fetch: Domain-Specific Document & Schema Intelligence Assistant
 
 _Formerly DocuQuery-RAG. The folder and Python package keep the old name._
@@ -149,6 +160,22 @@ Ask these in order. Each one shows off a different strength.
 Tips: after question 2, open **Sources and confidence** to show the retrieved passages and their scores. Finish on the **Metrics** tab, or upload a document of your own live and ask about it.
 
 **If something goes wrong:** "0 chunks indexed" means the index is empty, so click **Index sample data** in Documents. "Quota used up" means the free Gemini limit was hit, so wait a minute. The first answer after starting can take longer while the search model warms up.
+
+### Deploy to Hugging Face Spaces (free)
+
+The repo is ready to run as a Docker Space: the front matter at the top of this README and the `Dockerfile` are all a Space needs.
+
+1. Create a Space at https://huggingface.co/new-space: pick **Docker**, the **Blank** template and the free **CPU basic** hardware.
+2. In the Space's **Settings → Variables and secrets**, add a **secret** named `GEMINI_API_KEY` with your key. Never put the key in the code.
+3. Sign in once with `hf auth login`, then upload a clean copy of the repo (Hugging Face won't take plain-git pushes of images and PDFs, and `hf upload` handles them):
+   ```bash
+   git archive --format=zip -o fetch.zip HEAD && mkdir fetch-space && cd fetch-space && tar -xf ../fetch.zip
+   hf upload <your-username>/<space-name> . . --repo-type=space
+   ```
+
+The Space runs in **public demo mode** (`FETCH_PUBLIC_DEMO=1` in the Dockerfile): it searches the built-in sample documents, and uploads and index resets are turned off, because every visitor shares one server. Written answers are capped at `FETCH_DAILY_QUESTION_LIMIT=100` a day so visitors can't use up your free Gemini quota; after that, Fetch shows the matching passages instead. Change both in the Dockerfile, or override them as Space variables.
+
+A free Space sleeps after a while without visitors and takes a minute or two to wake up again. Its disk is temporary, so the sample index is rebuilt on each start.
 
 ### Index from the command line
 

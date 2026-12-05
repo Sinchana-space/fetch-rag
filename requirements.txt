@@ -1,20 +1,23 @@
+# Versions tested together (Python 3.12, Windows and Linux, CPU only).
+
 # --- LLM (Gemini is the default and has a free tier) ---
-google-genai>=1.50.0
+google-genai==3.7.0
 # Optional: only needed if you set LLM_PROVIDER=anthropic
-anthropic>=0.75.0
+anthropic==2.17.0
 
 # --- Retrieval ---
-chromadb>=0.5.0
-sentence-transformers>=3.0.0
-rank_bm25>=0.2.2
+chromadb==1.5.9
+sentence-transformers==6.3.0
+transformers==5.26.0
+rank-bm25==0.2.2
 
 # --- Ingestion ---
-pypdf>=4.0.0
+pypdf==7.2.0
 
 # --- App / config ---
-streamlit>=1.50.0
-python-dotenv>=1.0.0
-pandas>=2.0.0
+streamlit==1.68.0
+python-dotenv==1.2.4
+pandas==3.1.2
 
 # Tip for CPU-only laptops (smaller torch wheel, ~200 MB instead of ~2 GB):
-#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu

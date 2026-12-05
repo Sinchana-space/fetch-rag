@@ -58,6 +58,11 @@ class Settings:
 
     data_dir: Path = PROJECT_ROOT / "data"
 
+    # Public demo (e.g. a Hugging Face Space): sample documents only, no uploads or reset,
+    # and a daily cap on LLM answers so visitors can't use up the owner's free Gemini quota.
+    public_demo: bool = field(default_factory=lambda: os.getenv("FETCH_PUBLIC_DEMO", "0") == "1")
+    daily_question_limit: int = field(default_factory=lambda: _int("FETCH_DAILY_QUESTION_LIMIT", 0))  # 0 = no cap
+
 
 settings = Settings()
 

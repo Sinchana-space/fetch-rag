@@ -4,7 +4,9 @@ Run:  streamlit run app.py
 """
 from __future__ import annotations
 
+import threading
 import time
+from datetime import date
 
 import pandas as pd
 import streamlit as st
@@ -83,6 +85,10 @@ def answer_question(question: str, mode: str, top_k: int, on_text=None, on_step=
         content = ("**Retrieval-only mode** (add a free `GEMINI_API_KEY` to `.env` to get generated answers). "
                    "Top matching passages are below.")
         meta = f"retrieval {result.latency_ms:.0f} ms"
+    elif not take_daily_question():
+        content = ("This demo has reached today's limit of written answers, so here are the matching "
+                   "passages instead. Written answers come back tomorrow.")
+        meta = f"retrieval {result.latency_ms:.0f} ms"
     else:
         prior = ss.messages
         if prior and prior[-1]["role"] == "user" and prior[-1]["content"] == question:
@@ -110,6 +116,26 @@ def answer_question(question: str, mode: str, top_k: int, on_text=None, on_step=
     return {"role": "assistant", "content": content, "meta": meta, "sources": result.chunks}
 
 
+@st.cache_resource
+def _daily_counter() -> dict:
+    return {"day": None, "used": 0, "lock": threading.Lock()}  # shared by every visitor of this server
+
+
+def take_daily_question() -> bool:
+    """Count one LLM answer against FETCH_DAILY_QUESTION_LIMIT; False once today's cap is used."""
+    limit = settings.daily_question_limit
+    if limit <= 0:
+        return True
+    c = _daily_counter()
+    with c["lock"]:
+        if c["day"] != date.today():
+            c["day"], c["used"] = date.today(), 0
+        if c["used"] >= limit:
+            return False
+        c["used"] += 1
+        return True
+
+
 # Search settings use the defaults (the settings sidebar was removed for a cleaner screen).
 mode = "hybrid"
 top_k = settings.top_k
@@ -131,16 +157,22 @@ tab_chat, tab_docs, tab_metrics = st.tabs(["Chat", "Documents", "Metrics"])
 # Documents tab
 # --------------------------------------------------------------------------- #
 with tab_docs:
-    st.markdown("#### Upload & index")
-    files = st.file_uploader(
-        "PDF, Markdown, CSV, SQL or TXT",
-        type=[e.lstrip(".") for e in SUPPORTED_EXTENSIONS],
-        accept_multiple_files=True,
-    )
-    c1, c2, c3 = st.columns(3)
-    index_uploads = c1.button("Index uploaded files", key="dq_btn_index_uploads", width="stretch", disabled=not files)
-    index_samples = c2.button("Index sample data", key="dq_btn_index_samples", width="stretch")
-    reset = c3.button("Reset index", key="dq_btn_reset", width="stretch")
+    if settings.public_demo:
+        # Everyone shares one index on a public server, so visitors can't upload or wipe it.
+        ui.alert("This public demo searches the built-in sample documents of a fictional bank. "
+                 "To use your own files, run Fetch on your computer (see the README).", "warn")
+        files, index_uploads, index_samples, reset = None, False, False, False
+    else:
+        st.markdown("#### Upload & index")
+        files = st.file_uploader(
+            "PDF, Markdown, CSV, SQL or TXT",
+            type=[e.lstrip(".") for e in SUPPORTED_EXTENSIONS],
+            accept_multiple_files=True,
+        )
+        c1, c2, c3 = st.columns(3)
+        index_uploads = c1.button("Index uploaded files", key="dq_btn_index_uploads", width="stretch", disabled=not files)
+        index_samples = c2.button("Index sample data", key="dq_btn_index_samples", width="stretch")
+        reset = c3.button("Reset index", key="dq_btn_reset", width="stretch")
 
     def run_indexing(named_payloads: list[tuple[str, bytes | None, object]]) -> None:
         bar = st.progress(0.0, text="Starting...")
