@@ -1,0 +1,20 @@
+# --- LLM (Gemini is the default and has a free tier) ---
+google-genai>=1.50.0
+# Optional: only needed if you set LLM_PROVIDER=anthropic
+anthropic>=0.75.0
+
+# --- Retrieval ---
+chromadb>=0.5.0
+sentence-transformers>=3.0.0
+rank_bm25>=0.2.2
+
+# --- Ingestion ---
+pypdf>=4.0.0
+
+# --- App / config ---
+streamlit>=1.50.0
+python-dotenv>=1.0.0
+pandas>=2.0.0
+
+# Tip for CPU-only laptops (smaller torch wheel, ~200 MB instead of ~2 GB):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
