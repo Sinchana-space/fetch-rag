@@ -1,4 +1,8 @@
-"""Central configuration loaded from environment variables (.env supported)."""
+"""Central configuration loaded from environment variables (.env supported).
+
+On Streamlit Community Cloud, values typed into the app's Secrets box (GEMINI_API_KEY,
+FETCH_PUBLIC_DEMO, ...) are read too, so the same names work everywhere.
+"""
 from __future__ import annotations
 
 import os
@@ -8,6 +12,20 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def _load_streamlit_secrets() -> None:
+    """Copy top-level Streamlit secrets into the environment (never overriding real env vars)."""
+    try:
+        import streamlit as st
+        for key, value in st.secrets.items():
+            if isinstance(value, (str, int, float, bool)) and key not in os.environ:
+                os.environ[key] = str(value)
+    except Exception:  # no secrets file, or not running under Streamlit
+        pass
+
+
+_load_streamlit_secrets()
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 

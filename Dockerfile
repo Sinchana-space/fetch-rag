@@ -1,4 +1,4 @@
-# Hugging Face Space (Docker SDK) for Fetch. Also runs anywhere Docker does:
+# Run Fetch in a container (any Docker host):
 #   docker build -t fetch . && docker run -p 8501:8501 -e GEMINI_API_KEY=... fetch
 FROM python:3.12-slim
 

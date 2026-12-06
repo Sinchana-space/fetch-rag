@@ -1,14 +1,3 @@
----
-title: Fetch
-emoji: 🌱
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 8501
-pinned: false
-short_description: Ask questions about financial docs and SQL schemas
----
-
 # Fetch: Domain-Specific Document & Schema Intelligence Assistant
 
 _Formerly DocuQuery-RAG. The folder and Python package keep the old name._
@@ -161,21 +150,21 @@ Tips: after question 2, open **Sources and confidence** to show the retrieved pa
 
 **If something goes wrong:** "0 chunks indexed" means the index is empty, so click **Index sample data** in Documents. "Quota used up" means the free Gemini limit was hit, so wait a minute. The first answer after starting can take longer while the search model warms up.
 
-### Deploy to Hugging Face Spaces (free)
+### Deploy online for free (Streamlit Community Cloud)
 
-The repo is ready to run as a Docker Space: the front matter at the top of this README and the `Dockerfile` are all a Space needs.
-
-1. Create a Space at https://huggingface.co/new-space: pick **Docker**, the **Blank** template and the free **CPU basic** hardware.
-2. In the Space's **Settings → Variables and secrets**, add a **secret** named `GEMINI_API_KEY` with your key. Never put the key in the code.
-3. Sign in once with `hf auth login`, then upload a clean copy of the repo (Hugging Face won't take plain-git pushes of images and PDFs, and `hf upload` handles them):
-   ```bash
-   git archive --format=zip -o fetch.zip HEAD && mkdir fetch-space && cd fetch-space && tar -xf ../fetch.zip
-   hf upload <your-username>/<space-name> . . --repo-type=space
+1. Go to https://share.streamlit.io and sign in with GitHub.
+2. Click **Create app**, then **Deploy a public app from GitHub**, and fill in: repository `<your-username>/fetch-rag`, branch `main`, main file `app.py`.
+3. Open **Advanced settings**, choose Python **3.12**, and paste this into **Secrets** (with your own key):
+   ```toml
+   GEMINI_API_KEY = "your-key-here"
+   FETCH_PUBLIC_DEMO = "1"
+   FETCH_DAILY_QUESTION_LIMIT = "100"
    ```
+4. Click **Deploy**. The first build takes a few minutes.
 
-The Space runs in **public demo mode** (`FETCH_PUBLIC_DEMO=1` in the Dockerfile): it searches the built-in sample documents, and uploads and index resets are turned off, because every visitor shares one server. Written answers are capped at `FETCH_DAILY_QUESTION_LIMIT=100` a day so visitors can't use up your free Gemini quota; after that, Fetch shows the matching passages instead. Change both in the Dockerfile, or override them as Space variables.
+`FETCH_PUBLIC_DEMO` makes the online copy search only the built-in sample documents, with uploads and index resets turned off, because every visitor shares one server. `FETCH_DAILY_QUESTION_LIMIT` caps written answers per day so visitors can't use up your free Gemini quota; after that Fetch shows the matching passages instead. The server's disk is temporary, so the sample index is rebuilt automatically whenever the app restarts. Free apps go to sleep after a few days without visitors; anyone can wake one with a click.
 
-A free Space sleeps after a while without visitors and takes a minute or two to wake up again. Its disk is temporary, so the sample index is rebuilt on each start.
+A `Dockerfile` is also included if you'd rather run Fetch in a container: `docker build -t fetch . && docker run -p 8501:8501 -e GEMINI_API_KEY=... fetch`.
 
 ### Index from the command line
 
